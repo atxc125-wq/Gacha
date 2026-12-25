@@ -369,11 +369,22 @@ function start(s){
   status(s.shared ? '' : 'この端末だけに保存しています（ほかのスマホとは共有されません）。');
   s.watch('items', a=>{ items=a; render(); });
   s.watch('stores', a=>{ stores=a; render(); });
-  let q; try{ q = new URLSearchParams(location.search); }catch{ return; }
+  // 日本語キーボードで打たれた全角の ＆ ＝ ？ も半角として扱う
+  const search = location.search
+    .replace(/＆|%EF%BC%86/gi, '&').replace(/＝|%EF%BC%9D/gi, '=').replace(/？|%EF%BC%9F/gi, '?');
+  let q; try{ q = new URLSearchParams(search); }catch{ return; }
   const raw = [q.get('add'), q.get('url'), q.get('text')].filter(Boolean).join(' ');
   if(raw){
+    let name = q.get('name') || q.get('title') || '';
+    if(!name){ const m = raw.match(/[&?]name=([^&]*)/); if(m){ try{ name = decodeURIComponent(m[1]); }catch{ name = m[1]; } } }
     try{ history.replaceState(null, '', location.pathname); }catch{}
-    setTimeout(()=>addItem(raw, cleanTitle(q.get('name')||q.get('title')), ''), 300);
+    setTimeout(async ()=>{
+      const ok = await addItem(raw, cleanTitle(name), '');
+      if(ok && !name){
+        let shown = search; try{ shown = decodeURIComponent(search); }catch{}
+        $('i-err').textContent = '商品名は届きませんでした。受け取った内容：' + shown.slice(0, 300);
+      }
+    }, 300);
   }
 }
 const use = window.claude?.use;
