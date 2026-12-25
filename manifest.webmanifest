@@ -1,6 +1,6 @@
 {
-  "name": "ガシャ入荷チェック",
-  "short_name": "ガシャチェック",
+  "name": "ガチャ入荷チェック",
+  "short_name": "ガチャチェック",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
