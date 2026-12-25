@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共有ボタンから追加する設定</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#e8452c">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181d);--ink:light-dark(#1d1d22,#f1f1f4);--mute:light-dark(#62626e,#a6a8b3);--line:light-dark(#e6e3df,#30333b);--card:light-dark(#fff,#1f2229);--red:#e8452c;--redd:#b9301b;--yel:#ffd23f;--soft:light-dark(#fff5f2,#2a1d1b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header .wrap{padding-top:18px;padding-bottom:18px}
+h1{font-size:clamp(26px,5.5vw,38px);line-height:1.1;margin:0 0 6px;font-weight:800}
+header p{margin:0}
+header a{color:#fff;font-weight:700}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.btn,button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.go{background:var(--red);border-color:var(--red);color:#fff}
+section{margin:8px 0 28px}
+h2{font-size:24px;margin:20px 0 6px}
+h3{font-size:18px;margin:18px 0 6px}
+ol{padding-left:1.4em;margin:0}
+li{margin:6px 0}
+b{color:var(--redd)}
+:root[data-theme=dark] b{color:#ff8a75}
+code{background:var(--soft);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere;font-size:15px}
+.box{background:var(--soft);border-radius:16px;padding:14px 16px;margin:12px 0}
+.copy{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.note{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>共有ボタンから追加する設定</h1>
+    <p>公式サイトの商品ページで「共有」を押すだけで、リストに追加できるようにします。最初に一度だけ設定してください。<br><a href="./">← リストに戻る</a></p>
+  </div>
+</header>
+<main class="wrap">
+  <nav>
+    <a class="btn" href="#iphone">iPhone</a>
+    <a class="btn" href="#android">Android</a>
+  </nav>
+
+  <section id="iphone">
+    <h2>iPhone（ショートカットを使う）</h2>
+    <h3>設定（最初に1回だけ）</h3>
+    <ol>
+      <li>「<b>ショートカット</b>」アプリを開き、右上の「<b>＋</b>」を押す。</li>
+      <li>一番上の名前を「<b>ガシャに追加</b>」に変える。</li>
+      <li>下の「<b>ⓘ</b>」を押し、「<b>共有シートに表示</b>」をオンにして「完了」。</li>
+      <li>上に「共有シートから<b>任意</b>の入力を受け取る」と出るので、「任意」を押して「<b>URL</b>」と「<b>Safari Webページ</b>」だけにチェックする。</li>
+      <li>「アクションを検索」で「<b>URLエンコード</b>」を追加する（入力が「ショートカットの入力」になっていればOK）。</li>
+      <li>続けて「<b>URLを開く</b>」を追加する。URLの欄に下のアドレスを貼り付け、その<b>すぐ後ろ</b>に、キーボードの上に出る「<b>URLエンコードされたテキスト</b>」を押して入れる。</li>
+    </ol>
+    <div class="copy"><code id="base"></code><button type="button" id="copy">コピー</button><span class="note" id="copied"></span></div>
+    <ol start="7"><li>「完了」で保存。</li></ol>
+
+    <h3>使い方</h3>
+    <ol>
+      <li>Safariで公式サイトの商品ページを開く。</li>
+      <li>下の共有ボタン（四角から矢印）→ 一覧の下の方にある「<b>ガシャに追加</b>」を押す。</li>
+      <li>このリストが開いて商品が追加されるので、商品名を入れて「保存」。</li>
+    </ol>
+    <div class="box">iPhoneでは、このリストを<b>ホーム画面に追加せず</b>、Safariのブックマークやお気に入りから開いてください。ショートカットはSafariでリストを開くので、ホーム画面に置いた版とはデータが別々になってしまいます。</div>
+  </section>
+
+  <section id="android">
+    <h2>Android（共有メニューに出す）</h2>
+    <h3>設定（最初に1回だけ）</h3>
+    <ol>
+      <li>Chromeでリストのページを開く。</li>
+      <li>右上の「<b>⋮</b>」→「<b>ホーム画面に追加</b>」（または「アプリをインストール」）→「インストール」。</li>
+    </ol>
+    <h3>使い方</h3>
+    <ol>
+      <li>Chromeで公式サイトの商品ページを開く。</li>
+      <li>「⋮」→「<b>共有</b>」→ 一覧から「<b>ガシャチェック</b>」を選ぶ。</li>
+      <li>リストが開き、商品名つきで追加されます。</li>
+    </ol>
+    <p class="note">共有の一覧に出てこないときは、インストールから少し時間をおくか、スマホを再起動してみてください。</p>
+  </section>
+
+  <section>
+    <h2>どちらでも使える方法</h2>
+    <p>商品ページのURLをコピーしてからリストを開き、「<b>コピーしたURLで追加</b>」を押しても追加できます。</p>
+  </section>
+</main>
+<script>
+{
+  const base = location.href.replace(/share\.html.*$/, '').replace(/[#?].*$/, '') + '?add=';
+  document.getElementById('base').textContent = base;
+  document.getElementById('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(base); document.getElementById('copied').textContent = 'コピーしました'; }
+    catch { document.getElementById('copied').textContent = '長押しで選んでコピーしてください'; }
+  });
+}
+</script>
+</body>
+</html>

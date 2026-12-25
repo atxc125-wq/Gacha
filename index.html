@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ガシャ入荷チェック</title>
 <meta name="claude:search" content="欲しいカプセルトイの一覧と、よく行くお店のメモをまとめた手動チェック用のページ。商品ページのURLを貼ると、取扱店検索へのボタンが付いた行が増える。確認した時刻が残るので、しばらく見ていない商品がわかる。ウィッシュリスト、在庫チェックリスト。">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#e8452c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +95,10 @@ li.got{opacity:.6}
           <input id="i-memo" autocomplete="off" placeholder="例：青いのが本命">
         </label>
         <button class="go" type="submit" style="align-self:end">追加</button>
+      </div>
+      <div class="acts">
+        <button type="button" id="i-paste">コピーしたURLで追加</button>
+        <a class="btn small" href="share.html">スマホの共有ボタンから追加する設定</a>
       </div>
       <p class="err" id="i-err"></p>
     </form>
@@ -259,16 +266,28 @@ $('tab-stores').addEventListener('click', ()=>tab('stores'));
 try{ if(localStorage.getItem('gacha-tab')==='stores') tab('stores') }catch{}
 
 // --- forms ---
-$('f-item').addEventListener('submit', async e=>{
-  e.preventDefault();
-  const jan = parseJan($('i-url').value);
-  if(!jan){ $('i-err').textContent = '商品ページのURLから番号（jan_code）を読み取れませんでした。'; return; }
-  if(items.some(x=>x.id===jan)){ $('i-err').textContent = 'この商品はもう入っています。'; return; }
+const cleanTitle = t => String(t||'').split(/[｜|]| - /)[0].trim().slice(0,80);
+async function addItem(raw, name, memo){
+  const jan = parseJan(raw||'');
+  if(!jan){ $('i-err').textContent = '商品ページのURLから番号（jan_code）を読み取れませんでした。'; return false; }
+  if(items.some(x=>x.id===jan)){ $('i-err').textContent = 'この商品はもう入っています。'; return false; }
   $('i-err').textContent = '';
   try{
-    await store.put('items', jan, {name:$('i-name').value.trim(), memo:$('i-memo').value.trim(), got:false, lastChecked:null, added:Date.now()});
-    e.target.reset();
-  }catch(err){ $('i-err').textContent = '保存できませんでした：'+(err?.message||err); }
+    await store.put('items', jan, {name:name||'', memo:memo||'', got:false, lastChecked:null, added:Date.now()});
+    tab('items');
+    if(!name){ editing = 'items/'+jan; render(); const e=$('e-name'); if(e){ e.placeholder='商品名を入れて「保存」'; e.focus(); e.scrollIntoView({block:'center'}); } }
+    return true;
+  }catch(err){ $('i-err').textContent = '保存できませんでした：'+(err?.message||err); return false; }
+}
+$('f-item').addEventListener('submit', async e=>{
+  e.preventDefault();
+  if(await addItem($('i-url').value, $('i-name').value.trim(), $('i-memo').value.trim())) e.target.reset();
+});
+$('i-paste').addEventListener('click', async ()=>{
+  let t = '';
+  try{ t = await navigator.clipboard.readText(); }
+  catch{ $('i-err').textContent = 'この画面ではコピーした内容を読めませんでした。上の欄に長押しで貼り付けてください。'; $('i-url').focus(); return; }
+  await addItem(t, '', '');
 });
 $('f-store').addEventListener('submit', async e=>{
   e.preventDefault();
@@ -316,6 +335,12 @@ function start(s){
   status(s.shared ? '' : 'この端末だけに保存しています（ほかのスマホとは共有されません）。');
   s.watch('items', a=>{ items=a; render(); });
   s.watch('stores', a=>{ stores=a; render(); });
+  let q; try{ q = new URLSearchParams(location.search); }catch{ return; }
+  const raw = [q.get('add'), q.get('url'), q.get('text')].filter(Boolean).join(' ');
+  if(raw){
+    try{ history.replaceState(null, '', location.pathname); }catch{}
+    setTimeout(()=>addItem(raw, cleanTitle(q.get('name')||q.get('title')), ''), 300);
+  }
 }
 const use = window.claude?.use;
 if(use){

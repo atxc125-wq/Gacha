@@ -8,3 +8,6 @@ location*.json
 *.kml
 *.kmz
 *.geojson
+
+# ローカル用設定
+.claude/
