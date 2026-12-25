@@ -35,6 +35,13 @@ form .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;ga
 @media(max-width:620px){form .row{grid-template-columns:minmax(0,1fr)}}
 label{font-size:14px;font-weight:700;display:grid;gap:4px}
 input,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.search{background:var(--red);color:#fff}
+.search label{font-size:18px}
+.sbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+@media(max-width:480px){.sbar{grid-template-columns:minmax(0,1fr)}}
+.search .go{background:#fff;color:var(--redd);border-color:#fff;font-size:18px;min-height:52px}
+.search input{min-height:52px;border-color:#fff}
+.hint{margin:0;font-size:14px;opacity:.95}
 .err{color:var(--red);font-size:14px;margin:0;min-height:1em}
 h2{font-size:22px;margin:24px 0 10px;display:flex;align-items:baseline;gap:10px}
 h2 small{font-size:14px;color:var(--mute);font-weight:500}
@@ -83,6 +90,17 @@ li.got{opacity:.6}
   <p class="status" id="status">読み込み中…</p>
 
   <section id="sec-items">
+    <form id="f-search" class="search" action="https://www.google.com/search" method="get" target="_blank" rel="noopener">
+      <label>欲しい商品を探す
+        <span class="sbar">
+          <input id="q-word" type="search" enterkeyhint="search" autocomplete="off" placeholder="キャラ名や商品名（空なら新商品一覧）">
+          <button class="go" type="submit">商品を探す</button>
+        </span>
+      </label>
+      <input type="hidden" name="q" id="q-full">
+      <p class="hint">新しいタブで公式サイトの商品が開きます。見つけたら共有ボタンから「ガシャに追加」（Androidは「ガシャチェック」）を押してください。</p>
+    </form>
+
     <form id="f-item">
       <label>商品ページのURL（またはJANコード）
         <input id="i-url" inputmode="url" autocomplete="off" placeholder="https://gashapon.jp/products/detail.php?jan_code=…">
@@ -282,6 +300,17 @@ async function addItem(raw, name, memo){
 $('f-item').addEventListener('submit', async e=>{
   e.preventDefault();
   if(await addItem($('i-url').value, $('i-name').value.trim(), $('i-memo').value.trim())) e.target.reset();
+});
+$('f-search').addEventListener('submit', e=>{
+  const w = $('q-word').value.trim();
+  if(!w){
+    e.preventDefault();
+    const a = document.createElement('a');
+    a.href = 'https://gashapon.jp/products/'; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }
+  $('q-full').value = 'site:gashapon.jp/products ' + w;
 });
 $('i-paste').addEventListener('click', async ()=>{
   let t = '';
