@@ -1,0 +1,10 @@
+# 位置情報・個人設定はコミットしない
+location*.json
+*.location.*
+*.local.*
+.env
+.env.*
+*.gpx
+*.kml
+*.kmz
+*.geojson

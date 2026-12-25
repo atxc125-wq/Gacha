@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ガシャ入荷チェック</title>
+<meta name="claude:search" content="欲しいカプセルトイの一覧と、よく行くお店のメモをまとめた手動チェック用のページ。商品ページのURLを貼ると、取扱店検索へのボタンが付いた行が増える。確認した時刻が残るので、しばらく見ていない商品がわかる。ウィッシュリスト、在庫チェックリスト。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181d);--ink:light-dark(#1d1d22,#f1f1f4);--mute:light-dark(#62626e,#a6a8b3);--line:light-dark(#e6e3df,#30333b);--card:light-dark(#fff,#1f2229);--red:#e8452c;--redd:#b9301b;--yel:#ffd23f;--teal:light-dark(#127a87,#4cc3d1);--soft:light-dark(#fff5f2,#2a1d1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:22px 0 18px}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800}
+.hero p{margin:0;max-width:34em;opacity:.95}
+.caps{width:clamp(90px,20vw,150px);height:auto}
+nav{display:flex;gap:8px;padding-bottom:14px;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.16);color:#fff;border:0}
+nav button[aria-pressed=true]{background:#fff;color:var(--redd)}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.go{background:var(--red);border-color:var(--red);color:#fff;font-size:17px}
+.go:hover{background:var(--redd)}
+.small{min-height:44px;padding:6px 12px;font-size:14px}
+main{padding:20px 0 48px}
+form{display:grid;gap:10px;background:var(--soft);padding:16px;border-radius:18px;margin-bottom:20px}
+form .row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px}
+@media(max-width:620px){form .row{grid-template-columns:minmax(0,1fr)}}
+label{font-size:14px;font-weight:700;display:grid;gap:4px}
+input,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.err{color:var(--red);font-size:14px;margin:0;min-height:1em}
+h2{font-size:22px;margin:24px 0 10px;display:flex;align-items:baseline;gap:10px}
+h2 small{font-size:14px;color:var(--mute);font-weight:500}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.item{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start}
+li.got{opacity:.6}
+.dot{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,var(--c) 50%,#fff 50%);border:2px solid var(--ink);margin-top:2px}
+.name{font-weight:800;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.meta{font-size:14px;color:var(--mute);margin:2px 0 8px}
+.meta b{color:var(--teal)}
+.meta .stale{color:var(--red);font-weight:700}
+.memo{font-size:15px;margin:0 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.empty{color:var(--mute);background:var(--soft);padding:16px;border-radius:14px}
+.note{font-size:14px;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+.edit{display:grid;gap:8px;margin-top:8px}
+[hidden]{display:none!important}
+.status{font-size:14px;color:var(--mute);margin:0 0 10px}
+@media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>ガシャ入荷チェック</h1>
+        <p>欲しい商品をタップすると、置いているお店の検索ページが開きます。最後に確認した時刻も残ります。</p>
+      </div>
+      <svg class="caps" viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" fill="#fff"/>
+        <path d="M8 60a52 52 0 0 1 104 0z" fill="#ffd23f"/>
+        <rect x="6" y="56" width="108" height="9" rx="4" fill="#1d1d22"/>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="#1d1d22" stroke-width="5"/>
+        <ellipse cx="38" cy="32" rx="12" ry="7" fill="#fff" opacity=".7" transform="rotate(-25 38 32)"/>
+      </svg>
+    </div>
+    <nav>
+      <button type="button" id="tab-items" aria-pressed="true">欲しいもの</button>
+      <button type="button" id="tab-stores" aria-pressed="false">よく行くお店</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="status" id="status">読み込み中…</p>
+
+  <section id="sec-items">
+    <form id="f-item">
+      <label>商品ページのURL（またはJANコード）
+        <input id="i-url" inputmode="url" autocomplete="off" placeholder="https://gashapon.jp/products/detail.php?jan_code=…">
+      </label>
+      <div class="row">
+        <label>商品名（自分用のメモ名でOK）
+          <input id="i-name" autocomplete="off" placeholder="例：〇〇のミニフィギュア">
+        </label>
+        <label>メモ
+          <input id="i-memo" autocomplete="off" placeholder="例：青いのが本命">
+        </label>
+        <button class="go" type="submit" style="align-self:end">追加</button>
+      </div>
+      <p class="err" id="i-err"></p>
+    </form>
+
+    <h2>さがし中 <small id="cnt-want"></small></h2>
+    <ul id="l-want"></ul>
+    <h2>ゲット済み <small id="cnt-got"></small></h2>
+    <ul id="l-got"></ul>
+  </section>
+
+  <section id="sec-stores" hidden>
+    <form id="f-store">
+      <div class="row">
+        <label>お店の名前
+          <input id="s-name" autocomplete="off" placeholder="例：ニトリ〇〇店">
+        </label>
+        <label>メモ
+          <input id="s-memo" autocomplete="off" placeholder="例：月曜の朝に補充が多い">
+        </label>
+        <button class="go" type="submit" style="align-self:end">追加</button>
+      </div>
+      <label>お店のページのURL（任意）
+        <input id="s-url" inputmode="url" autocomplete="off" placeholder="「ガシャポンどこ？」でお店を開いたときのURL など">
+      </label>
+      <p class="err" id="s-err"></p>
+    </form>
+    <h2>よく行くお店 <small id="cnt-st"></small></h2>
+    <ul id="l-st"></ul>
+  </section>
+
+  <p class="note">「どこにある？」ボタンはガシャポン公式サイトの取扱店検索を開きます（近くのお店を出すには、そのページで位置情報を許可してください）。このページ自体は公式サイトを読みに行きません。公式の注意書きどおり、載っているのは通信機能つきのマシンがあるお店だけで、実際の在庫とずれることがあります。</p>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colors = ['#e8452c','#ffd23f','#3fb6c6','#7bc950','#f08bb4','#8a7cf0','#ff9a3c'];
+let items = [], stores = [], store = null, editing = null;
+
+// --- storage: shared db when available, this browser otherwise ---
+const local = {
+  read(k){ try{ return JSON.parse(localStorage.getItem('gacha-'+k)||'[]') }catch{ return [] } },
+  write(k,v){ try{ localStorage.setItem('gacha-'+k, JSON.stringify(v)) }catch{} }
+};
+function makeLocal(){
+  const subs = {};
+  const emit = k => subs[k]?.(local.read(k));
+  return {
+    shared:false,
+    watch(k, cb){ subs[k]=cb; cb(local.read(k)); },
+    async put(k, id, obj){ const a = local.read(k).filter(x=>x.id!==id); a.push({...obj,id}); local.write(k,a); emit(k); },
+    async patch(k, id, obj){ const a = local.read(k).map(x=>x.id===id?{...x,...obj}:x); local.write(k,a); emit(k); },
+    async del(k, id){ local.write(k, local.read(k).filter(x=>x.id!==id)); emit(k); }
+  };
+}
+function makeDb(db){
+  return {
+    shared:true,
+    watch(k, cb){
+      const t = setTimeout(()=>status('共有データの読み込みに時間がかかっています。電波のいい場所で開き直してみてください。'), 10000);
+      db.collection(k).onSnapshot(s=>{ clearTimeout(t); cb(s.docs.map(d=>({...d.data(), id:d.id}))); },
+        e=>{ clearTimeout(t); status('読み込めませんでした：'+(e?.message||e)); });
+    },
+    put:(k,id,obj)=>db.doc(k+'/'+id).set(obj),
+    patch:(k,id,obj)=>db.doc(k+'/'+id).update(obj),
+    del:(k,id)=>db.doc(k+'/'+id).delete()
+  };
+}
+function status(t){ $('status').textContent = t; }
+
+// --- helpers ---
+function parseJan(raw){
+  const s = raw.trim();
+  let code = null;
+  try{ code = new URL(s).searchParams.get('jan_code') || new URL(s).searchParams.get('product_code'); }catch{}
+  if(!code){ const m = s.match(/\d{13,16}/); code = m && m[0]; }
+  if(!code || !/^\d{13,16}$/.test(code)) return null;
+  return code;
+}
+const pc = jan => jan.slice(0,13);
+const findUrl = jan => 'https://gashapon.jp/shop/gplus_list.php?product_code=' + pc(jan);
+const pageUrl = jan => 'https://gashapon.jp/products/detail.php?jan_code=' + (jan.length===13 ? jan+'000' : jan);
+const safeUrl = u => /^https:\/\//.test(u||'') ? u : '';
+function ago(t){
+  if(!t) return null;
+  const m = Math.round((Date.now()-t)/60000);
+  if(m < 1) return 'たった今';
+  if(m < 60) return m+'分前';
+  const h = Math.round(m/60);
+  if(h < 24) return h+'時間前';
+  return Math.round(h/24)+'日前';
+}
+const color = id => colors[[...id].reduce((a,c)=>a+c.charCodeAt(0),0) % colors.length];
+
+// --- render ---
+function itemHtml(x){
+  const a = ago(x.lastChecked);
+  const stale = !x.got && (!x.lastChecked || Date.now()-x.lastChecked > 3*3600e3);
+  const when = a ? `最終確認 <span class="${stale?'stale':''}">${a}</span>` : '<span class="stale">まだ確認していません</span>';
+  const isEd = editing === 'items/'+x.id;
+  return `<li class="item ${x.got?'got':''}" data-id="${esc(x.id)}">
+    <span class="dot" style="--c:${color(x.id)}"></span>
+    <div>
+      <div class="name">${esc(x.name || 'JAN '+pc(x.id))}</div>
+      <div class="meta">${x.got ? 'ゲット済み' : when}</div>
+      ${x.memo ? `<p class="memo">${esc(x.memo)}</p>` : ''}
+      <div class="acts">
+        ${x.got ? '' : `<a class="btn go" data-act="find" href="${esc(findUrl(x.id))}" target="_blank" rel="noopener">どこにある？</a>`}
+        <a class="btn small" href="${esc(pageUrl(x.id))}" target="_blank" rel="noopener">商品ページ</a>
+        <button class="small" data-act="got">${x.got ? 'さがし中に戻す' : 'ゲットした'}</button>
+        <button class="small" data-act="edit">編集</button>
+      </div>
+      ${isEd ? `<div class="edit">
+        <label>商品名<input id="e-name" value="${esc(x.name)}"></label>
+        <label>メモ<textarea id="e-memo" rows="2">${esc(x.memo)}</textarea></label>
+        <div class="acts"><button class="small go" data-act="save">保存</button><button class="small" data-act="cancel">やめる</button><button class="small" data-act="del">削除</button></div>
+      </div>` : ''}
+    </div>
+  </li>`;
+}
+function storeHtml(x){
+  const u = safeUrl(x.url);
+  const isEd = editing === 'stores/'+x.id;
+  return `<li class="item" data-id="${esc(x.id)}">
+    <span class="dot" style="--c:${color(x.id)}"></span>
+    <div>
+      <div class="name">${esc(x.name)}</div>
+      ${x.memo ? `<p class="memo">${esc(x.memo)}</p>` : '<div class="meta">メモなし</div>'}
+      <div class="acts">
+        ${u ? `<a class="btn go" href="${esc(u)}" target="_blank" rel="noopener">お店のページ</a>` : ''}
+        <button class="small" data-act="edit">編集</button>
+      </div>
+      ${isEd ? `<div class="edit">
+        <label>お店の名前<input id="e-name" value="${esc(x.name)}"></label>
+        <label>メモ<textarea id="e-memo" rows="2">${esc(x.memo)}</textarea></label>
+        <label>URL<input id="e-url" value="${esc(x.url)}"></label>
+        <div class="acts"><button class="small go" data-act="save">保存</button><button class="small" data-act="cancel">やめる</button><button class="small" data-act="del">削除</button></div>
+      </div>` : ''}
+    </div>
+  </li>`;
+}
+function render(){
+  const want = items.filter(x=>!x.got).sort((a,b)=>(a.lastChecked||0)-(b.lastChecked||0));
+  const got = items.filter(x=>x.got).sort((a,b)=>(b.added||0)-(a.added||0));
+  $('l-want').innerHTML = want.length ? want.map(itemHtml).join('') : '<li class="empty">商品ページのURLを上に貼って「追加」してください。</li>';
+  $('l-got').innerHTML = got.length ? got.map(itemHtml).join('') : '<li class="empty">まだありません。</li>';
+  $('cnt-want').textContent = want.length+'件・確認が古い順';
+  $('cnt-got').textContent = got.length+'件';
+  const st = [...stores].sort((a,b)=>(a.added||0)-(b.added||0));
+  $('l-st').innerHTML = st.length ? st.map(storeHtml).join('') : '<li class="empty">ニトリなど、よく寄るお店を入れておくと便利です。</li>';
+  $('cnt-st').textContent = st.length+'件';
+}
+
+// --- tabs ---
+function tab(which){
+  $('sec-items').hidden = which!=='items';
+  $('sec-stores').hidden = which!=='stores';
+  $('tab-items').setAttribute('aria-pressed', which==='items');
+  $('tab-stores').setAttribute('aria-pressed', which==='stores');
+  try{ localStorage.setItem('gacha-tab', which) }catch{}
+}
+$('tab-items').addEventListener('click', ()=>tab('items'));
+$('tab-stores').addEventListener('click', ()=>tab('stores'));
+try{ if(localStorage.getItem('gacha-tab')==='stores') tab('stores') }catch{}
+
+// --- forms ---
+$('f-item').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const jan = parseJan($('i-url').value);
+  if(!jan){ $('i-err').textContent = '商品ページのURLから番号（jan_code）を読み取れませんでした。'; return; }
+  if(items.some(x=>x.id===jan)){ $('i-err').textContent = 'この商品はもう入っています。'; return; }
+  $('i-err').textContent = '';
+  try{
+    await store.put('items', jan, {name:$('i-name').value.trim(), memo:$('i-memo').value.trim(), got:false, lastChecked:null, added:Date.now()});
+    e.target.reset();
+  }catch(err){ $('i-err').textContent = '保存できませんでした：'+(err?.message||err); }
+});
+$('f-store').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const name = $('s-name').value.trim(), url = $('s-url').value.trim();
+  if(!name){ $('s-err').textContent = 'お店の名前を入れてください。'; return; }
+  if(url && !safeUrl(url)){ $('s-err').textContent = 'URLは https:// で始まるものを入れてください。'; return; }
+  $('s-err').textContent = '';
+  try{
+    await store.put('stores', 's'+Date.now().toString(36), {name, memo:$('s-memo').value.trim(), url, added:Date.now()});
+    e.target.reset();
+  }catch(err){ $('s-err').textContent = '保存できませんでした：'+(err?.message||err); }
+});
+
+// --- list actions ---
+function onList(kind, list){
+  return async e=>{
+    const el = e.target.closest('[data-act]'); if(!el) return;
+    const id = el.closest('li').dataset.id, act = el.dataset.act;
+    const x = list().find(r=>r.id===id); if(!x) return;
+    try{
+      if(act==='find') await store.patch(kind, id, {lastChecked:Date.now()});
+      if(act==='got') await store.patch(kind, id, {got:!x.got});
+      if(act==='edit'){ editing = editing===kind+'/'+id ? null : kind+'/'+id; render(); }
+      if(act==='cancel'){ editing = null; render(); }
+      if(act==='save'){
+        const p = {name:$('e-name').value.trim(), memo:$('e-memo').value.trim()};
+        if(kind==='stores'){ const u=$('e-url').value.trim(); if(u && !safeUrl(u)) return; p.url=u; }
+        editing = null; await store.patch(kind, id, p);
+      }
+      if(act==='del'){
+        if(el.dataset.sure){ editing = null; await store.del(kind, id); }
+        else { el.dataset.sure = 1; el.textContent = 'もう一度押すと削除'; }
+      }
+    }catch(err){ status('保存できませんでした：'+(err?.message||err)); }
+  };
+}
+for(const id of ['l-want','l-got']) $(id).addEventListener('click', onList('items', ()=>items));
+$('l-st').addEventListener('click', onList('stores', ()=>stores));
+setInterval(()=>{ if(!editing) render(); }, 60000);
+
+// --- start ---
+render();
+function start(s){
+  store = s;
+  status(s.shared ? '' : 'この端末だけに保存しています（ほかのスマホとは共有されません）。');
+  s.watch('items', a=>{ items=a; render(); });
+  s.watch('stores', a=>{ stores=a; render(); });
+}
+const use = window.claude?.use;
+if(use){
+  use('db').then(db=>start(db ? makeDb(db) : makeLocal())).catch(()=>start(makeLocal()));
+} else start(makeLocal());
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#f-item input,#f-store input').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
