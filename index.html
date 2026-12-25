@@ -373,7 +373,19 @@ function start(s){
   const search = location.search
     .replace(/＆|%EF%BC%86/gi, '&').replace(/＝|%EF%BC%9D/gi, '=').replace(/？|%EF%BC%9F/gi, '?');
   let q; try{ q = new URLSearchParams(search); }catch{ return; }
-  const raw = [q.get('add'), q.get('url'), q.get('text')].filter(Boolean).join(' ');
+  let raw = [q.get('add'), q.get('url'), q.get('text')].filter(Boolean).join(' ');
+  if(!raw){
+    // アドレスが入れ子になって届いた場合（…?add=&name=…/Gacha/?add=商品URL&name=商品名）は内側を使う
+    let d = search; for(let i=0;i<3;i++){ try{ const n = decodeURIComponent(d); if(n===d) break; d = n; }catch{ break; } }
+    const at = d.lastIndexOf('?add=');
+    if(at > 0){ try{ q = new URLSearchParams(d.slice(at)); raw = q.get('add') || ''; }catch{} }
+  }
+  const got = (search + location.hash).trim();
+  if(!raw && got){
+    // 何か付いて開かれたのに商品URLが読めなかったとき、届いた中身を見せて原因を探せるようにする
+    let shown = got; try{ shown = decodeURIComponent(got); }catch{}
+    $('i-err').textContent = '商品のURLが届きませんでした。受け取った内容：' + shown.slice(0, 300);
+  }
   if(raw){
     let name = q.get('name') || q.get('title') || '';
     if(!name){ const m = raw.match(/[&?]name=([^&]*)/); if(m){ try{ name = decodeURIComponent(m[1]); }catch{ name = m[1]; } } }
