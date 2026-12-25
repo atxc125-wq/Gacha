@@ -284,7 +284,12 @@ $('tab-stores').addEventListener('click', ()=>tab('stores'));
 try{ if(localStorage.getItem('gacha-tab')==='stores') tab('stores') }catch{}
 
 // --- forms ---
-const cleanTitle = t => String(t||'').split(/[｜|]| - /)[0].trim().slice(0,80);
+// 共有で渡されたページタイトルから、サイト名の部分を除いて商品名だけにする
+const cleanTitle = t => {
+  const parts = String(t||'').split(/\s*(?:[｜|]|\s[-–—]\s)\s*/).map(x=>x.trim()).filter(Boolean);
+  const keep = parts.filter(x=>!/ガシャポン.*(サイト|オフィシャル|公式)|バンダイ|BANDAI|gashapon/i.test(x));
+  return (keep[0] || parts[0] || '').slice(0,80);
+};
 async function addItem(raw, name, memo){
   const jan = parseJan(raw||'');
   if(!jan){ $('i-err').textContent = '商品ページのURLから番号（jan_code）を読み取れませんでした。'; return false; }
