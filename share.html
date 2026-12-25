@@ -50,39 +50,27 @@ code{background:var(--soft);padding:2px 6px;border-radius:6px;overflow-wrap:anyw
 
   <section id="iphone">
     <h2>iPhone（ショートカットを使う）</h2>
-    <h3>設定（最初に1回だけ）</h3>
-    <div class="box">前に作ったショートカットがある場合は、一覧で<b>長押し →「削除」</b>して、作り直してください。<br>青い部品は「<b>押して選ぶ</b>」もので、<b>文字で打つと動きません</b>。</div>
+    <h3>設定（最初に1回だけ・3段だけ）</h3>
+    <div class="box">最初に iPhoneの「設定」→「アプリ」→「ショートカット」→「詳細」→「<b>スクリプトの実行を許可</b>」をオンにしてください。<br>前に作ったショートカットがある場合は、一覧で<b>長押し →「削除」</b>して作り直すのが確実です。</div>
     <ol>
       <li>「<b>ショートカット</b>」アプリを開き、右上の「<b>＋</b>」を押す。</li>
       <li>下の「<b>ⓘ</b>」→「<b>共有シートに表示</b>」をオン →「完了」。</li>
-      <li>一番上の青い「<b>任意</b>」を押す →「<b>すべてを消去</b>」→「<b>URL</b>」と「<b>Safariのウェブページ</b>」の2つにチェック →「完了」。</li>
-      <li>「アクションを検索」に「<b>入力からURLを取得</b>」と入れて押す。<br>→「［ショートカットの入力］からURLを取得」になればOK。</li>
+      <li>一番上の青い「<b>任意</b>」を押す →「<b>すべてを消去</b>」→「<b>Safariのウェブページ</b>」だけにチェック →「完了」。</li>
       <li>「アクションを検索」に「<b>JavaScript</b>」と入れ、「<b>WebページでJavaScriptを実行</b>」を押す。<br>
-        ・入力の青い部品が「<b>ショートカットの入力</b>」になっていること（違えば押して選び直す）。<br>
-        ・中のコードを<b>全部消して</b>、下の1行を貼り付ける。</li>
+        ・入力の青い部品が「<b>ショートカットの入力</b>」になっていること。<br>
+        ・中のコードを<b>全部消して</b>、下をコピーして貼り付ける。</li>
     </ol>
-    <div class="copy"><code id="js">completion(document.querySelector('meta[property="og:title"]')?.content || document.title);</code><button type="button" id="copyjs">コピー</button><span class="note" id="copiedjs"></span></div>
-    <ol start="6">
-      <li>「アクションを検索」に「<b>URLエンコード</b>」と入れて押す。<br>→「［<b>JavaScriptの結果</b>］をURLエンコード」になればOK（違えば青い部品を押して「消去」→ JavaScriptの段の結果を選ぶ）。</li>
-      <li>「アクションを検索」に「<b>テキスト</b>」と入れて「<b>テキスト</b>」を押す。枠を押して、下のアドレスを貼り付ける。</li>
+    <div class="copy"><code id="js"></code><button type="button" id="copyjs">コピー</button><span class="note" id="copiedjs"></span></div>
+    <ol start="5">
+      <li>「アクションを検索」に「<b>URLを開く</b>」と入れて押す。→「［<b>JavaScriptの結果</b>］を開く」になればOK（自動でそうなります）。</li>
+      <li>一番上の名前を押して「<b>ガシャ追加</b>」に変え、「完了」で保存。</li>
     </ol>
-    <div class="copy"><code id="base"></code><button type="button" id="copy">コピー</button><span class="note" id="copied"></span></div>
-    <ol start="8">
-      <li>続けて（カーソルは一番最後のまま）、キーボードの上の「<b>変数を選択</b>」を押し、「<b>URL</b>」の部品を押す（「入力からURLを取得」で出てきたもの）。</li>
-      <li>続けてキーボードで <code>&amp;name=</code> と打つ（半角。アンド・n・a・m・e・イコール）。</li>
-      <li>続けて「<b>変数を選択</b>」→ 「<b>URLエンコード済みのテキスト</b>」の部品を押す。</li>
-      <li>「アクションを検索」に「<b>URLを開く</b>」と入れて押す。→「［テキスト］を開く」になればOK。</li>
-      <li>一番上の名前を押して「<b>ガシャに追加</b>」に変え、「完了」で保存。</li>
-    </ol>
-    <div class="box">完成形（上から6段）：<br>
-      ① 共有シートから <b>URL、Safariのウェブページ</b> を受け取る<br>
-      ② ［ショートカットの入力］からURLを取得<br>
-      ③ ［ショートカットの入力］でJavaScriptを実行（上の1行）<br>
-      ④ ［JavaScriptの結果］をURLエンコード<br>
-      ⑤ テキスト：<code>https://atxc125-wq.github.io/Gacha/?add=</code><b>［URL］</b><code>&amp;name=</code><b>［URLエンコード済みのテキスト］</b><br>
-      ⑥ ［テキスト］を開く</div>
-    <div class="box">最初に「<b>スクリプトの実行を許可</b>」が必要です：iPhoneの「設定」→「アプリ」→「ショートカット」→「詳細」→「<b>スクリプトの実行を許可</b>」をオン。初回に「gashapon.jp へのアクセスを許可しますか？」と出たら「<b>常に許可</b>」を押してください。</div>
-    <div class="box">うまく商品名が入らなくても、商品自体は追加されます（そのときは名前を手で入れてください）。初めて使うときに「…を開くことを許可しますか？」と出たら「<b>許可</b>」を押してください。</div>
+    <div class="box">完成形（3段）：<br>
+      ① 共有シートから <b>Safariのウェブページ</b> を受け取る<br>
+      ② ［ショートカットの入力］でJavaScriptを実行（上のコード）<br>
+      ③ ［JavaScriptの結果］を開く<br>
+      自分で変数を入れる所はありません。</div>
+    <div class="box">初回に「gashapon.jp へのアクセスを許可しますか？」と出たら「<b>常に許可</b>」、「…を開くことを許可しますか？」と出たら「<b>許可</b>」を押してください。</div>
 
     <h3>使い方</h3>
     <ol>
@@ -117,15 +105,12 @@ code{background:var(--soft);padding:2px 6px;border-radius:6px;overflow-wrap:anyw
 <script>
 {
   const base = location.href.replace(/share\.html.*$/, '').replace(/[#?].*$/, '') + '?add=';
-  document.getElementById('base').textContent = base;
+  const js = "var m=document.querySelector('meta[property=\"og:title\"]');completion('" + base + "'+encodeURIComponent(location.href)+'&name='+encodeURIComponent(m&&m.content?m.content:document.title));";
+  document.getElementById('js').textContent = js;
   document.getElementById('copyjs').addEventListener('click', async () => {
     const t = document.getElementById('js').textContent;
     try { await navigator.clipboard.writeText(t); document.getElementById('copiedjs').textContent = 'コピーしました'; }
     catch { document.getElementById('copiedjs').textContent = '長押しで選んでコピーしてください'; }
-  });
-  document.getElementById('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(base); document.getElementById('copied').textContent = 'コピーしました'; }
-    catch { document.getElementById('copied').textContent = '長押しで選んでコピーしてください'; }
   });
 }
 </script>
