@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ガシャ入荷チェック</title>
+<style>body{margin:0;font:16px/1.6 system-ui,sans-serif;padding:24px;color:#1d1d22;background:#fff}a{color:#b9301b;font-weight:700}</style>
+</head>
+<body>
+<p id="msg">ページが見つかりませんでした。</p>
+<p><a href="/Gacha/">ガシャ入荷チェックを開く</a> ／ <a href="/Gacha/share.html">共有ボタンの設定</a></p>
+<script>
+{
+  // ショートカットの「?add=」が抜けて商品URLがパスに入った場合も、追加できるように戻す
+  let rest = location.pathname.replace(/^\/gacha\/?/i, '') + location.search;
+  try { rest = decodeURIComponent(rest); } catch {}
+  const m = rest.match(/jan_code=?(\d{13,16})|(\d{13,16})/);
+  if (m) {
+    document.getElementById('msg').textContent = 'リストに移動しています…';
+    location.replace('/Gacha/?add=' + (m[1] || m[2]));
+  }
+}
+</script>
+</body>
+</html>
