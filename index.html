@@ -147,7 +147,7 @@ li.got{opacity:.6}
     <ul id="l-st"></ul>
   </section>
 
-  <p class="note">「どこにある？」ボタンはガシャポン公式サイトの取扱店検索を開きます（近くのお店を出すには、そのページで位置情報を許可してください）。このページ自体は公式サイトを読みに行きません。公式の注意書きどおり、載っているのは通信機能つきのマシンがあるお店だけで、実際の在庫とずれることがあります。</p>
+  <p class="note">「どこにある？」ボタンはガシャポン公式サイトの取扱店検索を、現在地から近い順で開きます（公式サイトで位置情報の許可を聞かれたら「許可」を押してください。許可しないと東京都心からの表示になります）。位置情報はこのページでは取得も保存もしません。このページ自体は公式サイトを読みに行きません。公式の注意書きどおり、載っているのは通信機能つきのマシンがあるお店だけで、実際の在庫とずれることがあります。</p>
 </main>
 
 <script>
@@ -198,7 +198,8 @@ function parseJan(raw){
   return code;
 }
 const pc = jan => jan.slice(0,13);
-const findUrl = jan => 'https://gashapon.jp/shop/gplus_list.php?product_code=' + pc(jan);
+// gps_flg=true を付けると公式ページ側が現在地を取得して近い順に出す（無いと東京都心が起点になる）。座標はこのページでは扱わない
+const findUrl = jan => 'https://gashapon.jp/shop/gplus_list.php?gps_flg=true&product_code=' + pc(jan);
 const pageUrl = jan => 'https://gashapon.jp/products/detail.php?jan_code=' + (jan.length===13 ? jan+'000' : jan);
 const safeUrl = u => /^https:\/\//.test(u||'') ? u : '';
 function ago(t){
